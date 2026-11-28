@@ -31,6 +31,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_saved_messages.h"
 #include "data/data_session.h"
 #include "data/data_stories.h"
+#include "data/data_global.h"
 #include "data/data_user.h"
 #include "data/data_wall_paper.h"
 #include "history/history.h"
@@ -1225,14 +1226,23 @@ const Data::AllowedReactions &ChannelData::allowedReactions() const {
 }
 
 bool ChannelData::hasActiveStories() const {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	return flags() & Flag::HasActiveStories;
 }
 
 bool ChannelData::hasUnreadStories() const {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	return flags() & Flag::HasUnreadStories;
 }
 
 bool ChannelData::hasActiveVideoStream() const {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	return flags() & Flag::HasActiveVideoStream;
 }
 

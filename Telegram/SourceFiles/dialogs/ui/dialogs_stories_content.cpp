@@ -21,6 +21,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_photo_media.h"
 #include "data/data_session.h"
 #include "data/data_stories.h"
+#include "data/data_global.h"
 #include "data/data_story_drafts.h"
 #include "data/data_user.h"
 #include "dialogs/ui/dialogs_stories_list.h"
@@ -178,6 +179,9 @@ void State::applyUploads(Content &result, Userpics &userpics) {
 rpl::producer<Content> ContentForSession(
 		not_null<Main::Session*> session,
 		Data::StorySourcesList list) {
+	if (!Patches::StoriesEnabled()) {
+		return rpl::single(Content());
+	}
 	return [=](auto consumer) {
 		auto result = rpl::lifetime();
 		const auto stories = &session->data().stories();

@@ -30,6 +30,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_saved_music.h"
 #include "data/data_session.h"
 #include "data/data_stories.h"
+#include "data/data_global.h"
 #include "data/data_user_wallet_card.h"
 #include "data/data_wall_paper.h"
 #include "history/history.h"
@@ -270,14 +271,23 @@ void UserData::setWalletCard(std::optional<Data::WalletCard> card) {
 }
 
 bool UserData::hasActiveStories() const {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	return flags() & Flag::HasActiveStories;
 }
 
 bool UserData::hasUnreadStories() const {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	return flags() & Flag::HasUnreadStories;
 }
 
 bool UserData::hasActiveVideoStream() const {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	return flags() & Flag::HasActiveVideoStream;
 }
 

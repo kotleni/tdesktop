@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_peer.h"
 #include "data/data_session.h"
 #include "data/data_stories.h"
+#include "data/data_global.h"
 #include "main/main_session.h"
 #include "ui/ui_utility.h"
 
@@ -23,6 +24,16 @@ rpl::producer<StoriesIdsSlice> AlbumStoriesIds(
 		int limit) {
 	return [=](auto consumer) {
 		auto lifetime = rpl::lifetime();
+
+		if (!Patches::StoriesEnabled()) {
+			consumer.put_next_copy(StoriesIdsSlice(
+				std::vector<StoryId>(),
+				0,
+				0,
+				0));
+			consumer.put_done();
+			return lifetime;
+		}
 
 		struct State {
 			StoriesIdsSlice slice;

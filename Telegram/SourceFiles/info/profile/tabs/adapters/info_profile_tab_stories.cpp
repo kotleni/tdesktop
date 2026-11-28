@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "data/data_peer.h"
 #include "data/data_stories.h"
+#include "data/data_global.h"
 #include "data/data_stories_ids.h"
 #include "info/media/info_media_list_widget.h"
 #include "info/stories/info_stories_common.h"
@@ -24,6 +25,9 @@ namespace {
 
 [[nodiscard]] rpl::producer<int> StoriesCountValue(
 		not_null<PeerData*> peer) {
+	if (!Patches::StoriesEnabled()) {
+		return rpl::single(0);
+	}
 	return rpl::single(0) | rpl::then(Data::AlbumStoriesIds(
 		peer,
 		Data::kStoriesAlbumIdSaved,

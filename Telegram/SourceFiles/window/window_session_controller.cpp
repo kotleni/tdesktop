@@ -82,6 +82,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_saved_sublist.h"
 #include "data/data_search_calendar.h"
 #include "data/data_session.h"
+#include "data/data_global.h"
 #include "data/data_thread.h"
 #include "data/data_user.h"
 #include "data/data_web_page.h"
@@ -4107,6 +4108,9 @@ void SessionController::openPeerStory(
 		not_null<PeerData*> peer,
 		StoryId storyId,
 		Data::StoriesContext context) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	using namespace Media::View;
 	using namespace Data;
 
@@ -4128,6 +4132,9 @@ void SessionController::openPeerStories(
 		std::optional<Data::StorySourcesList> list,
 		bool onlyLive,
 		bool afterReload) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	using namespace Media::View;
 	using namespace Data;
 

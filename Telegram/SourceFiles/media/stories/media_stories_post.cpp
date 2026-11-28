@@ -26,6 +26,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_photo_media.h"
 #include "data/data_session.h"
 #include "data/data_stories.h"
+#include "data/data_global.h"
 #include "data/data_story.h"
 #include "data/data_story_drafts.h"
 #include "data/data_user.h"
@@ -1264,11 +1265,17 @@ void ChooseStoryMedia(
 }
 
 bool CanPostStory(not_null<PeerData*> peer) {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	return peer->canPostStories()
 		&& peer->session().appConfig().storiesPostingAvailable();
 }
 
 bool CanRepostStory(not_null<Data::Story*> story) {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	return !story->mine()
 		&& story->canShare()
 		&& (story->photo() || story->document())
@@ -1276,6 +1283,9 @@ bool CanRepostStory(not_null<Data::Story*> story) {
 }
 
 bool CanRepostMessageToStory(not_null<HistoryItem*> item) {
+	if (!Patches::StoriesEnabled()) {
+		return false;
+	}
 	if (!CanPostRepost(item->history()->session())) {
 		return false;
 	} else if (item->isSponsored() || item->isService()) {
@@ -1315,6 +1325,9 @@ void PostStory(
 		not_null<Window::SessionController*> controller,
 		not_null<PeerData*> peer,
 		CanSendStoryErrorContext ctx) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto session = &controller->session();
 	if (ctx.setLoading) {
 		ctx.setLoading(true);
@@ -1352,6 +1365,9 @@ void PostStoryWithFile(
 		not_null<PeerData*> peer,
 		const QString &path,
 		StoryEditorSetup setup) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto session = &controller->session();
 	setup.peer = peer->id;
 	session->api().stories().checkCanSend(peer, crl::guard(controller, [=](
@@ -1374,6 +1390,9 @@ void PostStoryWithFile(
 void PostStoryFromWebApp(
 		not_null<Window::SessionController*> controller,
 		WebAppStoryShare args) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto session = &controller->session();
 	const auto self = session->user();
 	session->api().stories().checkCanSend(self, crl::guard(controller, [=](
@@ -1390,6 +1409,9 @@ void PostStoryWithMimeData(
 		not_null<Window::SessionController*> controller,
 		not_null<PeerData*> peer,
 		not_null<const QMimeData*> data) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto session = &controller->session();
 	const auto setup = StoryEditorSetup{ .peer = peer->id };
 	const auto done = ShowSendBoxWhenEdited(controller, peer, 0);
@@ -1436,6 +1458,9 @@ void PostStoryWithMimeData(
 void PostStoryDraft(
 		not_null<Window::SessionController*> controller,
 		uint64 draftId) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto session = &controller->session();
 	const auto drafts = &Drafts(controller);
 	const auto found = drafts->find(draftId);
@@ -1829,6 +1854,9 @@ void EditStoryPrivacy(
 void RepostStory(
 		not_null<Window::SessionController*> controller,
 		not_null<Data::Story*> story) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto session = &controller->session();
 	const auto self = session->user();
 	const auto id = story->fullId();
@@ -1858,6 +1886,9 @@ void RepostStory(
 void RepostMessageToStory(
 		not_null<Window::SessionController*> controller,
 		not_null<HistoryItem*> item) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto session = &controller->session();
 	const auto self = session->user();
 	const auto itemId = item->fullId();

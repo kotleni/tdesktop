@@ -19,6 +19,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_group_call.h"
 #include "data/data_photo.h"
 #include "data/data_session.h"
+#include "data/data_global.h"
 #include "data/data_story_drafts.h"
 #include "data/data_story_edit_sources.h"
 #include "data/data_user.h"
@@ -259,6 +260,9 @@ Main::Session &Stories::session() const {
 }
 
 void Stories::apply(const MTPDupdateStory &data) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto peerId = peerFromMTP(data.vpeer());
 	const auto peer = _owner->peer(peerId);
 	const auto now = base::unixtime::now();
@@ -320,6 +324,14 @@ void Stories::apply(const MTPStoriesStealthMode &stealthMode) {
 }
 
 void Stories::apply(not_null<PeerData*> peer, const MTPPeerStories *data) {
+	if (!Patches::StoriesEnabled()) {
+		applyDeletedFromSources(peer->id, StorySourcesList::NotHidden);
+		applyDeletedFromSources(peer->id, StorySourcesList::Hidden);
+		_all.erase(peer->id);
+		_sourceChanged.fire_copy(peer->id);
+		updatePeerStoriesState(peer);
+		return;
+	}
 	if (!data) {
 		applyDeletedFromSources(peer->id, StorySourcesList::NotHidden);
 		applyDeletedFromSources(peer->id, StorySourcesList::Hidden);
@@ -345,6 +357,12 @@ Story *Stories::applySingle(PeerId peerId, const MTPstoryItem &story) {
 void Stories::requestPeerStories(
 		not_null<PeerData*> peer,
 		Fn<void()> done) {
+	if (!Patches::StoriesEnabled()) {
+		if (done) {
+			done();
+		}
+		return;
+	}
 	const auto &[i, ok] = _requestingPeerStories.emplace(peer);
 	if (done) {
 		i->second.push_back(std::move(done));
@@ -739,6 +757,9 @@ void Stories::savedStateChanged(not_null<Story*> story) {
 }
 
 void Stories::loadMore(StorySourcesList list) {
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto index = static_cast<int>(list);
 	if (_loadMoreRequestId[index] || _sourcesLoaded[index]) {
 		return;
@@ -1157,6 +1178,10 @@ const StoriesSource *Stories::source(PeerId id) const {
 
 const std::vector<StoriesSourceInfo> &Stories::sources(
 		StorySourcesList list) const {
+	if (!Patches::StoriesEnabled()) {
+		static const auto empty = std::vector<StoriesSourceInfo>();
+		return empty;
+	}
 	return _sources[static_cast<int>(list)];
 }
 
@@ -1821,6 +1846,9 @@ void Stories::albumIdsLoadMore(PeerId peerId, int albumId) {
 void Stories::albumIdsLoadMore(PeerId peerId, int albumId, bool reload) {
 	Expects(!reload || albumId > 0);
 
+	if (!Patches::StoriesEnabled()) {
+		return;
+	}
 	const auto peer = _owner->peer(peerId);
 	const auto set = albumIdsSet(peerId, albumId);
 	if (set && reload) {
@@ -2522,6 +2550,10 @@ void Stories::sendPollingViewsRequests() {
 void Stories::updatePeerStoriesState(
 		not_null<PeerData*> peer,
 		std::optional<RecentState> cachedRecentState) {
+	if (!Patches::StoriesEnabled()) {
+		peer->setStoriesState(PeerData::StoriesState::None);
+		return;
+	}
 	const auto till = _readTill.find(peer->id);
 	const auto readTill = (till != end(_readTill)) ? till->second : 0;
 	const auto pendingRecentState = [&] {
