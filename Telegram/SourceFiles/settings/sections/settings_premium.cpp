@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_document.h"
 #include "data/data_document_media.h"
 #include "data/data_emoji_statuses.h"
+#include "data/data_global.h"
 #include "data/data_peer_values.h"
 #include "data/data_session.h"
 #include "history/view/media/history_view_sticker.h" // EmojiSize.
@@ -1197,6 +1198,9 @@ void AddSummaryPremium(
 void BuildPremiumSectionContent(
 		SectionBuilder &builder,
 		std::shared_ptr<PremiumState> state) {
+	if (!::Patches::PremiumFeaturesEnabled()) {
+		return;
+	}
 	const auto controller = builder.controller();
 
 	if (controller && state) {
@@ -1635,6 +1639,9 @@ Type PremiumId() {
 }
 
 void ShowPremium(not_null<::Main::Session*> session, const QString &ref) {
+	if (!Patches::PremiumFeaturesEnabled()) {
+		return;
+	}
 	const auto active = Core::App().activeWindow();
 	const auto controller = (active && active->isPrimary())
 		? active->sessionController()
@@ -1653,6 +1660,9 @@ void ShowPremium(not_null<::Main::Session*> session, const QString &ref) {
 void ShowPremium(
 		not_null<Window::SessionController*> controller,
 		const QString &ref) {
+	if (!Patches::PremiumFeaturesEnabled()) {
+		return;
+	}
 	controller->window().activate();
 	if (!controller->session().premiumPossible()) {
 		controller->show(Box(PremiumUnavailableBox));
@@ -1724,6 +1734,9 @@ void ShowPremiumPromoToast(
 		std::shared_ptr<ChatHelpers::Show> show,
 		TextWithEntities textWithLink,
 		const QString &ref) {
+	if (!Patches::PremiumFeaturesEnabled()) {
+		return;
+	}
 	ShowPremiumPromoToast(show, [=](
 			not_null<::Main::Session*> session) {
 		Expects(&show->session() == session);

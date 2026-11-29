@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_document.h"
 #include "data/data_document_media.h"
 #include "data/data_file_origin.h"
+#include "data/data_global.h"
 #include "data/data_peer_values.h"
 #include "data/data_premium_limits.h"
 #include "data/data_session.h"
@@ -1417,6 +1418,9 @@ void DecorateListPromoBox(
 void Show(
 		std::shared_ptr<ChatHelpers::Show> show,
 		Descriptor &&descriptor) {
+	if (!Patches::PremiumFeaturesEnabled()) {
+		return;
+	}
 	if (!show->session().premiumPossible()) {
 		auto box = Box(PremiumUnavailableBox);
 		const auto raw = box.data();

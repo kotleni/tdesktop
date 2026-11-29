@@ -41,4 +41,17 @@ inline void SetStickersEnabled(bool enabled) {
 	StickersEnabledFlag() = enabled;
 }
 
+inline bool &PremiumFeaturesEnabledFlag() {
+	static auto flag = true;
+	return flag;
+}
+
+[[nodiscard]] inline bool PremiumFeaturesEnabled() {
+	return PremiumFeaturesEnabledFlag();
+}
+
+inline void SetPremiumFeaturesEnabled(bool enabled) {
+	PremiumFeaturesEnabledFlag() = enabled;
+}
+
 } // namespace Patches

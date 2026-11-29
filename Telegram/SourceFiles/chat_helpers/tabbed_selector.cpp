@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_changes.h"
 #include "data/data_channel.h"
 #include "data/data_emoji_statuses.h"
+#include "data/data_global.h"
 #include "data/data_session.h"
 #include "data/data_user.h"
 #include "lang/lang_keys.h"
@@ -392,16 +393,21 @@ TabbedSelector::TabbedSelector(
 , _scroll(this, _st.scroll)
 , _tabs([&] {
 	std::vector<Tab> tabs;
+	const auto gifs = Patches::PremiumFeaturesEnabled();
 	if (full()) {
 		tabs.reserve(3);
 		tabs.push_back(createTab(SelectorTab::Emoji, 0));
 		tabs.push_back(createTab(SelectorTab::Stickers, 1));
-		tabs.push_back(createTab(SelectorTab::Gifs, 2));
+		if (gifs) {
+			tabs.push_back(createTab(SelectorTab::Gifs, 2));
+		}
 	} else if (_mode == Mode::StoriesEditor) {
 		tabs.reserve(3);
 		tabs.push_back(createTab(SelectorTab::Stickers, 0));
 		tabs.push_back(createTab(SelectorTab::Emoji, 1));
-		tabs.push_back(createTab(SelectorTab::Gifs, 2));
+		if (gifs) {
+			tabs.push_back(createTab(SelectorTab::Gifs, 2));
+		}
 	} else if (mediaEditor()) {
 		tabs.reserve(2);
 		tabs.push_back(createTab(SelectorTab::Stickers, 0));
@@ -410,28 +416,42 @@ TabbedSelector::TabbedSelector(
 		tabs.reserve(1);
 		tabs.push_back(createTab(SelectorTab::Stickers, 0));
 	} else if (_mode == Mode::StickersAndGifs) {
-		tabs.reserve(2);
+		tabs.reserve(gifs ? 2 : 1);
 		tabs.push_back(createTab(SelectorTab::Stickers, 0));
-		tabs.push_back(createTab(SelectorTab::Gifs, 1));
+		if (gifs) {
+			tabs.push_back(createTab(SelectorTab::Gifs, 1));
+		}
 	} else if (_mode == Mode::CustomEmojiAndGifs) {
-		tabs.reserve(2);
+		tabs.reserve(gifs ? 2 : 1);
 		tabs.push_back(createTab(SelectorTab::Emoji, 0));
-		tabs.push_back(createTab(SelectorTab::Gifs, 1));
+		if (gifs) {
+			tabs.push_back(createTab(SelectorTab::Gifs, 1));
+		}
 	} else {
 		tabs.reserve(1);
 		tabs.push_back(createTab(SelectorTab::Emoji, 0));
 	}
 	return tabs;
 }())
-, _currentTabType(full()
-	? session().settings().selectorTab()
-	: (mediaEditor()
-		|| _mode == Mode::StoriesEditor
-		|| _mode == Mode::StickersOnly
-		|| _mode == Mode::StickersAndGifs
-		|| _mode == Mode::ChatIntro)
-	? SelectorTab::Stickers
-	: SelectorTab::Emoji)
+, _currentTabType([&] {
+	auto current = full()
+		? session().settings().selectorTab()
+		: (mediaEditor()
+			|| _mode == Mode::StoriesEditor
+			|| _mode == Mode::StickersOnly
+			|| _mode == Mode::StickersAndGifs
+			|| _mode == Mode::ChatIntro)
+		? SelectorTab::Stickers
+		: SelectorTab::Emoji;
+	if (current == SelectorTab::Gifs
+		&& !ranges::contains(_tabs, current, &Tab::type)) {
+		current = SelectorTab::Emoji;
+		if (!ranges::contains(_tabs, current, &Tab::type)) {
+			current = SelectorTab::Stickers;
+		}
+	}
+	return current;
+}())
 , _hasEmojiTab(ranges::contains(_tabs, SelectorTab::Emoji, &Tab::type))
 , _hasStickersTab(ranges::contains(_tabs, SelectorTab::Stickers, &Tab::type))
 , _hasGifsTab(ranges::contains(_tabs, SelectorTab::Gifs, &Tab::type))
