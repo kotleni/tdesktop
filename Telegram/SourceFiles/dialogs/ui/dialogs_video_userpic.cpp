@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "core/file_location.h"
 #include "data/data_file_origin.h"
+#include "data/data_global.h"
 #include "data/data_peer.h"
 #include "data/data_photo.h"
 #include "data/data_photo_media.h"
@@ -42,8 +43,13 @@ void VideoUserpic::paintLeft(
 		bool paused) {
 	_lastSize = size;
 
+	if (!Patches::UserAvatarsEnabled()) {
+		_video = nullptr;
+		_videoPhotoMedia = nullptr;
+	}
+
 	const auto photoId = _peer->userpicPhotoId();
-	if (_videoPhotoId != photoId) {
+	if (Patches::UserAvatarsEnabled() && _videoPhotoId != photoId) {
 		_videoPhotoId = photoId;
 		_video = nullptr;
 		_videoPhotoMedia = nullptr;
@@ -57,7 +63,9 @@ void VideoUserpic::paintLeft(
 				_peer->userpicPhotoOrigin());
 		}
 	}
-	if (!_video && !_video.isBad()) {
+	if (Patches::UserAvatarsEnabled()
+		&& !_video
+		&& !_video.isBad()) {
 		if (!_videoPhotoMedia) {
 			const auto photo = _peer->owner().photo(photoId);
 			if (!photo->isNull()) {

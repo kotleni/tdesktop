@@ -15,4 +15,17 @@ inline void SetStoriesEnabled(bool enabled) {
 	StoriesEnabledFlag() = enabled;
 }
 
+inline bool &UserAvatarsEnabledFlag() {
+	static auto flag = true;
+	return flag;
+}
+
+[[nodiscard]] inline bool UserAvatarsEnabled() {
+	return UserAvatarsEnabledFlag();
+}
+
+inline void SetUserAvatarsEnabled(bool enabled) {
+	UserAvatarsEnabledFlag() = enabled;
+}
+
 } // namespace Patches

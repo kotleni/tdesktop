@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_emoji_statuses.h"
 #include "data/data_file_origin.h"
 #include "data/data_folder.h"
+#include "data/data_global.h"
 #include "data/data_forum.h"
 #include "data/data_forum_topic.h"
 #include "data/data_histories.h"
@@ -414,6 +415,10 @@ void PeerData::setUserpicPhoto(const MTPPhoto &data) {
 }
 
 QImage *PeerData::userpicCloudImage(Ui::PeerUserpicView &view) const {
+	if (!Patches::UserAvatarsEnabled()) {
+		view.cloud = nullptr;
+		return nullptr;
+	}
 	if (!_userpic.isCurrentView(view.cloud)) {
 		if (!_userpic.empty()) {
 			view.cloud = _userpic.createView();
@@ -462,6 +467,9 @@ void PeerData::paintUserpic(
 }
 
 void PeerData::loadUserpic() {
+	if (!Patches::UserAvatarsEnabled()) {
+		return;
+	}
 	_userpic.load(&session(), userpicOrigin());
 }
 
