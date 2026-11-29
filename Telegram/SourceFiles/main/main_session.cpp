@@ -53,6 +53,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mtproto/mtproto_config.h"
 #include "settings/settings_faq_suggestions.h"
 #include "settings/settings_recent_searches.h"
+#include "settings/sections/settings_patches.h"
 #include "storage/download_manager_mtproto.h"
 #include "storage/file_download.h"
 #include "storage/file_upload.h"
@@ -191,6 +192,8 @@ Session::Session(
 , _fastButtonsBots(std::make_unique<Support::FastButtonsBots>(this))
 , _saveSettingsTimer([=] { saveSettings(); }) {
 	Expects(_settings != nullptr);
+
+	Settings::InitPatchesFromSettings();
 
 	_api->requestTermsUpdate();
 	_api->requestFullPeer(_user);

@@ -3,12 +3,16 @@
 namespace Patches {
 
 inline bool &StoriesEnabledFlag() {
-  static auto flag = false;
-  return flag;
+	static auto flag = false;
+	return flag;
 }
 
-[[nodiscard]] inline bool StoriesEnabled() { return StoriesEnabledFlag(); }
+[[nodiscard]] inline bool StoriesEnabled() {
+	return StoriesEnabledFlag();
+}
 
-inline void SetStoriesEnabled(bool enabled) { StoriesEnabledFlag() = enabled; }
+inline void SetStoriesEnabled(bool enabled) {
+	StoriesEnabledFlag() = enabled;
+}
 
 } // namespace Patches

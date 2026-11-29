@@ -1,0 +1,108 @@
+#include "settings/sections/settings_patches.h"
+
+#include "core/application.h"
+#include "core/core_settings.h"
+#include "data/data_global.h"
+#include "lang/lang_keys.h"
+#include "settings/settings_builder.h"
+#include "settings/settings_common_session.h"
+#include "settings/sections/settings_main.h"
+#include "ui/qt_object_factory.h"
+#include "ui/rp_widget.h"
+#include "ui/widgets/buttons.h"
+#include "ui/wrap/vertical_layout.h"
+
+#include "styles/style_menu_icons.h"
+#include "styles/style_settings.h"
+
+namespace Settings {
+
+using namespace Builder;
+
+namespace {
+
+constexpr auto kStoriesEnabledKey = "patches-stories-enabled"_cs;
+
+void BuildPatchesSection(SectionBuilder &builder) {
+	builder.addSkip();
+	const auto stories = builder.addButton({
+		.id = u"patches/stories"_q,
+		.title = tr::lng_patches_stories(),
+		.toggled = rpl::single(::Patches::StoriesEnabled()),
+		.keywords = { u"patches"_q, u"stories"_q },
+	});
+	if (stories) {
+		stories->toggledValue(
+		) | rpl::on_next([](bool enabled) {
+			Core::App().settings().writePref<bool>(
+				kStoriesEnabledKey,
+				enabled);
+			Core::App().saveSettingsDelayed();
+			::Patches::SetStoriesEnabled(enabled);
+		}, stories->lifetime());
+	}
+	builder.addDividerText(tr::lng_patches_stories_about());
+	builder.addSkip();
+}
+
+class Patches : public Section<Patches> {
+public:
+	Patches(
+		QWidget *parent,
+		not_null<Window::SessionController*> controller);
+
+	[[nodiscard]] rpl::producer<QString> title() override;
+
+private:
+	void setupContent();
+
+};
+
+const auto kMeta = BuildHelper({
+	.id = Patches::Id(),
+	.parentId = MainId(),
+	.title = &tr::lng_settings_patches,
+	.icon = &st::menuIconExperimental,
+}, [](SectionBuilder &builder) {
+	BuildPatchesSection(builder);
+});
+
+const SectionBuildMethod kPatchesSection = kMeta.build;
+
+Patches::Patches(
+	QWidget *parent,
+	not_null<Window::SessionController*> controller)
+: Section(parent, controller) {
+	setupContent();
+}
+
+rpl::producer<QString> Patches::title() {
+	return tr::lng_settings_patches();
+}
+
+void Patches::setupContent() {
+	const auto content = Ui::CreateChild<Ui::VerticalLayout>(this);
+
+	build(content, kPatchesSection);
+
+	Ui::ResizeFitChild(this, content);
+}
+
+} // namespace
+
+Type PatchesId() {
+	return Patches::Id();
+}
+
+void InitPatchesFromSettings() {
+	static auto once = false;
+	if (once) {
+		return;
+	}
+	once = true;
+	auto &settings = Core::App().settings();
+	::Patches::SetStoriesEnabled(
+		settings.readPref<bool>(kStoriesEnabledKey, false));
+}
+
+} // namespace Settings

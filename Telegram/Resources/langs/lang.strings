@@ -719,6 +719,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_settings_experimental_restore" = "Restore default values";
 "lng_settings_experimental_irrelevant" = "This option isn't relevant for your system.";
 
+"lng_settings_patches" = "Patches";
+"lng_patches_stories" = "Enable stories";
+"lng_patches_stories_about" = "Show the stories strip, story rings and story sections. May require restart to take full effect.";
+
 "lng_settings_section_chat_settings" = "Chat Settings";
 "lng_settings_replace_emojis" = "Replace emoji automatically";
 "lng_settings_system_text_replace" = "System text replacements";
