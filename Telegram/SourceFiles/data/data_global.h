@@ -28,4 +28,17 @@ inline void SetUserAvatarsEnabled(bool enabled) {
 	UserAvatarsEnabledFlag() = enabled;
 }
 
+inline bool &StickersEnabledFlag() {
+	static auto flag = true;
+	return flag;
+}
+
+[[nodiscard]] inline bool StickersEnabled() {
+	return StickersEnabledFlag();
+}
+
+inline void SetStickersEnabled(bool enabled) {
+	StickersEnabledFlag() = enabled;
+}
+
 } // namespace Patches

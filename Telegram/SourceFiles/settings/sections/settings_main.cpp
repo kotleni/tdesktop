@@ -444,7 +444,7 @@ void BuildSectionButtons(SectionBuilder &builder) {
 		.title = tr::lng_settings_patches(),
 		.targetSection = PatchesId(),
 		.icon = { &st::menuIconExperimental },
-		.keywords = { u"patches"_q, u"stories"_q, u"memory"_q },
+		.keywords = { u"patches"_q, u"stories"_q, u"memory"_q, u"avatars"_q, u"stickers"_q },
 	});
 
 	builder.addSectionButton({

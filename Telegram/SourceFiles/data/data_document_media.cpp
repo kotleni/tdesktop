@@ -13,6 +13,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_document.h"
 #include "data/data_document_resolver.h"
 #include "data/data_file_origin.h"
+#include "data/data_global.h"
 #include "data/data_session.h"
 #include "ffmpeg/ffmpeg_frame_generator.h"
 #include "history/history.h"
@@ -282,6 +283,9 @@ void DocumentMedia::setVideoThumbnail(QByteArray content) {
 }
 
 void DocumentMedia::checkStickerLarge() {
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	if (_sticker) {
 		return;
 	}
@@ -409,6 +413,9 @@ bool DocumentMedia::thumbnailEnoughForSticker() const {
 }
 
 void DocumentMedia::checkStickerSmall() {
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	const auto data = _owner->sticker();
 	if ((data && data->isAnimated()) || thumbnailEnoughForSticker()) {
 		_owner->loadThumbnail(_owner->stickerSetOrigin());

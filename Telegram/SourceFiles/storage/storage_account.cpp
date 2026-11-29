@@ -18,6 +18,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/stickers/data_stickers.h"
 #include "data/data_document.h"
 #include "data/data_drafts.h"
+#include "data/data_global.h"
 #include "data/data_session.h"
 #include "data/data_user.h"
 #include "export/export_settings.h"
@@ -2643,6 +2644,9 @@ void Account::importOldRecentStickers() {
 void Account::readInstalledStickers() {
 	DEBUG_LOG(("Init: Read installed sticker sets."));
 
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	if (!_installedStickersKey) {
 		return importOldRecentStickers();
 	}
@@ -2657,6 +2661,9 @@ void Account::readInstalledStickers() {
 void Account::readFeaturedStickers() {
 	DEBUG_LOG(("Init: Read featured sticker sets."));
 
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	readStickerSets(
 		_featuredStickersKey,
 		&_owner->session().data().stickers().featuredSetsOrderRef(),
@@ -2687,24 +2694,36 @@ void Account::readFeaturedCustomEmoji() {
 void Account::readRecentStickers() {
 	DEBUG_LOG(("Init: Read recent stickers."));
 
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	readStickerSets(_recentStickersKey);
 }
 
 void Account::readRecentMasks() {
 	DEBUG_LOG(("Init: Read recent masks."));
 
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	readStickerSets(_recentMasksKey);
 }
 
 void Account::readFavedStickers() {
 	DEBUG_LOG(("Init: Read faved masks."));
 
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	readStickerSets(_favedStickersKey);
 }
 
 void Account::readArchivedStickers() {
 	DEBUG_LOG(("Init: Read archived stickers."));
 
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	// TODO: refactor to support for multiple accounts.
 	static bool archivedStickersRead = false;
 	if (!archivedStickersRead) {
@@ -2718,6 +2737,9 @@ void Account::readArchivedStickers() {
 void Account::readArchivedMasks() {
 	DEBUG_LOG(("Init: Read archived masks."));
 
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	// TODO: refactor to support for multiple accounts.
 	static bool archivedMasksRead = false;
 	if (!archivedMasksRead) {
@@ -2731,6 +2753,9 @@ void Account::readArchivedMasks() {
 void Account::readInstalledMasks() {
 	DEBUG_LOG(("Init: Read installed masks."));
 
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	readStickerSets(
 		_installedMasksKey,
 		&_owner->session().data().stickers().maskSetsOrderRef(),

@@ -23,6 +23,7 @@ namespace {
 
 constexpr auto kStoriesEnabledKey = "patches-stories-enabled"_cs;
 constexpr auto kUserAvatarsEnabledKey = "patches-user-avatars-enabled"_cs;
+constexpr auto kStickersEnabledKey = "patches-stickers-enabled"_cs;
 
 void BuildPatchesSection(SectionBuilder &builder) {
 	builder.addSkip();
@@ -61,6 +62,24 @@ void BuildPatchesSection(SectionBuilder &builder) {
 		}, avatars->lifetime());
 	}
 	builder.addDividerText(tr::lng_patches_avatars_about());
+	builder.addSkip();
+	const auto stickers = builder.addButton({
+		.id = u"patches/stickers"_q,
+		.title = tr::lng_patches_stickers(),
+		.toggled = rpl::single(::Patches::StickersEnabled()),
+		.keywords = { u"patches"_q, u"stickers"_q },
+	});
+	if (stickers) {
+		stickers->toggledValue(
+		) | rpl::on_next([](bool enabled) {
+			Core::App().settings().writePref<bool>(
+				kStickersEnabledKey,
+				enabled);
+			Core::App().saveSettingsDelayed();
+			::Patches::SetStickersEnabled(enabled);
+		}, stickers->lifetime());
+	}
+	builder.addDividerText(tr::lng_patches_stickers_about());
 	builder.addSkip();
 }
 
@@ -124,6 +143,8 @@ void InitPatchesFromSettings() {
 		settings.readPref<bool>(kStoriesEnabledKey, false));
 	::Patches::SetUserAvatarsEnabled(
 		settings.readPref<bool>(kUserAvatarsEnabledKey, true));
+	::Patches::SetStickersEnabled(
+		settings.readPref<bool>(kStickersEnabledKey, true));
 }
 
 } // namespace Settings

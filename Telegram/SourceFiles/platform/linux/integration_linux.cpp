@@ -18,6 +18,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/random.h"
 #include "base/qt_connection.h"
 
+#include "ui/emoji_config.h"
+
 #include <QtCore/QAbstractEventDispatcher>
 
 #include <gio/gio.hpp>
@@ -174,6 +176,7 @@ LinuxIntegration::LinuxIntegration()
 			if (crl::now() - _memoryTrimmed >= 10000) {
 				malloc_trim(0);
 				_memoryTrimmed = crl::now();
+				Ui::Emoji::ClearSourceImages(Ui::Emoji::SourceImages());
 			}
 		});
 #endif // __GLIBC__

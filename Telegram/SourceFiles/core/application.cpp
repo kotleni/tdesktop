@@ -1129,6 +1129,7 @@ void Application::handleAppDeactivated() {
 		session->updates().updateOnline();
 	}
 	Ui::Tooltip::Hide();
+	Ui::Emoji::ClearSourceImages(Ui::Emoji::SourceImages());
 }
 
 rpl::producer<bool> Application::appDeactivatedValue() const {

@@ -724,6 +724,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_patches_stories_about" = "Show the stories strip, story rings and story sections. May require restart to take full effect.";
 "lng_patches_avatars" = "Load user avatars";
 "lng_patches_avatars_about" = "Show profile photos in chats and lists. When off, initials are shown and avatars are never downloaded.";
+"lng_patches_stickers" = "Enable stickers";
+"lng_patches_stickers_about" = "Load sticker sets and sticker animations. When off, sticker sets are never loaded and sticker animations never download.";
 
 "lng_settings_section_chat_settings" = "Chat Settings";
 "lng_settings_replace_emojis" = "Replace emoji automatically";

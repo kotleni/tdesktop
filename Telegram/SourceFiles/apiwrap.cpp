@@ -68,6 +68,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_folder.h"
 #include "data/data_forum.h"
 #include "data/data_forum_topic.h"
+#include "data/data_global.h"
 #include "data/data_histories.h"
 #include "data/data_history_messages.h"
 #include "data/data_media_types.h"
@@ -1636,6 +1637,9 @@ void ApiWrap::deleteSublistHistorySend(
 }
 
 void ApiWrap::scheduleStickerSetRequest(uint64 setId, uint64 access) {
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	if (!_stickerSetRequests.contains(setId)) {
 		_stickerSetRequests.emplace(setId, StickerSetRequest{ access });
 	}
@@ -2724,6 +2728,9 @@ void ApiWrap::gotStickerSet(
 		uint64 setId,
 		const MTPmessages_StickerSet &result) {
 	_stickerSetRequests.remove(setId);
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	result.match([&](const MTPDmessages_stickerSet &data) {
 		_session->data().stickers().feedSetFull(data);
 	}, [](const MTPDmessages_stickerSetNotModified &) {
@@ -3252,6 +3259,9 @@ std::vector<not_null<DocumentData*>> *ApiWrap::stickersByEmoji(
 }
 
 void ApiWrap::requestStickers(TimeId now) {
+	if (!Patches::StickersEnabled()) {
+		return;
+	}
 	if (!_session->data().stickers().updateNeeded(now)
 		|| _stickersUpdateRequest) {
 		return;
