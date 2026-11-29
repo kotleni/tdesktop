@@ -728,6 +728,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_patches_stickers_about" = "Load sticker sets and sticker animations. When off, sticker sets are never loaded and sticker animations never download.";
 "lng_patches_premium" = "Enable premium features";
 "lng_patches_premium_about" = "Show the GIF tab, Premium buttons and premium upsells. When off, premium pages and boxes never open.";
+"lng_patches_articles" = "Enable article creation";
+"lng_patches_articles_about" = "Show the article expand button in the message field. When off, new articles cannot be started. Reading articles in chats still works.";
 
 "lng_settings_section_chat_settings" = "Chat Settings";
 "lng_settings_replace_emojis" = "Replace emoji automatically";

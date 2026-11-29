@@ -55,6 +55,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_compose_stash.h"
 #include "data/data_document.h"
 #include "data/data_drafts.h"
+#include "data/data_global.h"
 #include "data/data_file_origin.h"
 #include "data/data_forum.h"
 #include "data/data_forum_topic.h"
@@ -4716,6 +4717,9 @@ void ComposeControls::initExpandButton() {
 }
 
 void ComposeControls::showRichEditor() {
+	if (!::Patches::ArticleCreationEnabled()) {
+		return;
+	}
 	if (!_regularWindow || !_history || !_sendActionFactory) {
 		return;
 	}
@@ -5347,7 +5351,8 @@ bool ComposeControls::canShowRichEditor() const {
 		|| ((_mode == Mode::Normal) && hasRichDraftThreadScope())
 		|| isShortcutComposeEligible()
 		|| isWelcomeComposeEligible();
-	return _history
+	return ::Patches::ArticleCreationEnabled()
+		&& _history
 		&& _regularWindow
 		&& _sendActionFactory
 		&& _wrap->isVisible()

@@ -25,6 +25,7 @@ constexpr auto kStoriesEnabledKey = "patches-stories-enabled"_cs;
 constexpr auto kUserAvatarsEnabledKey = "patches-user-avatars-enabled"_cs;
 constexpr auto kStickersEnabledKey = "patches-stickers-enabled"_cs;
 constexpr auto kPremiumFeaturesEnabledKey = "patches-premium-enabled"_cs;
+constexpr auto kArticleCreationEnabledKey = "patches-articles-enabled"_cs;
 
 void BuildPatchesSection(SectionBuilder &builder) {
 	builder.addSkip();
@@ -100,6 +101,24 @@ void BuildPatchesSection(SectionBuilder &builder) {
 	}
 	builder.addDividerText(tr::lng_patches_premium_about());
 	builder.addSkip();
+	const auto articles = builder.addButton({
+		.id = u"patches/articles"_q,
+		.title = tr::lng_patches_articles(),
+		.toggled = rpl::single(::Patches::ArticleCreationEnabled()),
+		.keywords = { u"patches"_q, u"articles"_q, u"telegraph"_q },
+	});
+	if (articles) {
+		articles->toggledValue(
+		) | rpl::on_next([](bool enabled) {
+			Core::App().settings().writePref<bool>(
+				kArticleCreationEnabledKey,
+				enabled);
+			Core::App().saveSettingsDelayed();
+			::Patches::SetArticleCreationEnabled(enabled);
+		}, articles->lifetime());
+	}
+	builder.addDividerText(tr::lng_patches_articles_about());
+	builder.addSkip();
 }
 
 class Patches : public Section<Patches> {
@@ -166,6 +185,8 @@ void InitPatchesFromSettings() {
 		settings.readPref<bool>(kStickersEnabledKey, true));
 	::Patches::SetPremiumFeaturesEnabled(
 		settings.readPref<bool>(kPremiumFeaturesEnabledKey, true));
+	::Patches::SetArticleCreationEnabled(
+		settings.readPref<bool>(kArticleCreationEnabledKey, true));
 }
 
 } // namespace Settings

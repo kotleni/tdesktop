@@ -72,6 +72,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_document.h"
 #include "data/data_document_media.h"
 #include "data/data_drafts.h"
+#include "data/data_global.h"
 #include "data/data_file_origin.h"
 #include "data/data_forum.h"
 #include "data/data_forum_topic.h"
@@ -1589,6 +1590,9 @@ void HistoryWidget::showRichEditorWithPaste(
 }
 
 void HistoryWidget::showRichEditor() {
+	if (!::Patches::ArticleCreationEnabled()) {
+		return;
+	}
 	if (!_history) {
 		return;
 	}
@@ -7587,7 +7591,8 @@ void HistoryWidget::updateAiButtonVisibility() {
 }
 
 bool HistoryWidget::canShowRichEditor() const {
-	return _history
+	return ::Patches::ArticleCreationEnabled()
+		&& _history
 		&& _send->isVisible()
 		&& _field->isVisible()
 		&& !_voiceRecordBar->isActive()

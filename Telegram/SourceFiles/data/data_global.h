@@ -54,4 +54,17 @@ inline void SetPremiumFeaturesEnabled(bool enabled) {
 	PremiumFeaturesEnabledFlag() = enabled;
 }
 
+inline bool &ArticleCreationEnabledFlag() {
+	static auto flag = true;
+	return flag;
+}
+
+[[nodiscard]] inline bool ArticleCreationEnabled() {
+	return ArticleCreationEnabledFlag();
+}
+
+inline void SetArticleCreationEnabled(bool enabled) {
+	ArticleCreationEnabledFlag() = enabled;
+}
+
 } // namespace Patches
